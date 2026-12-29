@@ -1,0 +1,37 @@
+workflows:
+  ios-unsigned:
+    name: PokeDaisy iOS (unsigned IPA for SideStore)
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      java: 17
+    scripts:
+      - name: Check out the iOS build dependencies
+        script: |
+          set -e
+          scripts/ci/submodules.sh third_party/mgba third_party/rcheevos third_party/melonds
+          sh shared/native/fetch_angle_ios.sh
+      - name: Generate the Xcode project
+        script: |
+          set -e
+          scripts/ios_project.sh
+      - name: Build the app
+        script: |
+          set -e
+          xcodebuild -project iosApp/PokeDaisy.xcodeproj -scheme PokeDaisy \
+            -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build/codemagic ARCHS=arm64 CODE_SIGNING_ALLOWED=NO \
+            MARKETING_VERSION=1.7.2 CURRENT_PROJECT_VERSION=1 build
+      - name: Package the unsigned IPA
+        script: |
+          set -e
+          APP=build/codemagic/Build/Products/Debug-iphoneos/PokeDaisy.app
+          test -d "$APP"
+          out="$PWD/build/ios"
+          pkg="$(mktemp -d)"
+          mkdir -p "$pkg/Payload" "$out"
+          ditto "$APP" "$pkg/Payload/PokeDaisy.app"
+          (cd "$pkg" && ditto -c -k --norsrc --noextattr --noqtn --noacl --keepParent Payload "$out/PokeDaisy.ipa")
+          test "$(unzip -Z1 "$out/PokeDaisy.ipa" | grep -cE '^Payload/[^/]+\.app/$')" = 1
+    artifacts:
+      - build/ios/PokeDaisy.ipa
