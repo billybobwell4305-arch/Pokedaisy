@@ -303,7 +303,7 @@ object PokeDaisyHost {
         return ComposeUIViewController(configure = { configureHost() }) {
             AppTheme { CompositionLocalProvider(com.pokedaisy.app.companion.ui.LocalClickSound provides ::playGameClick) {
                 tips?.Clock()
-                androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) {
+                androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(Color.Black)) {
                     panels.Content(
                         gameContent = { UIKitViewController(factory = { current }, modifier = Modifier.fillMaxSize(),
                             properties = UIKitInteropProperties(interactionMode = null)) },
@@ -358,20 +358,24 @@ object PokeDaisyHost {
                                     com.pokedaisy.app.companion.ui.LocalPokemonPictures provides
                                         com.pokedaisy.app.companion.ui.fieldHudPokemonPictures(snapshot, gamePrefs),
                                 ) {
-                                    com.pokedaisy.app.companion.ui.FieldHud(snapshot, hudShown, hudSettings.fieldHudStyle,
-                                        modifier = Modifier.graphicsLayer { alpha = hudAlpha },
-                                        clearTop = clear.first, clearBottom = clear.second,
-                                        itemUse = items, fly = fly, frame = panels.hudFrame(), avoid = panels.hudAvoid(),
-                                        closePanels = panels.quickMenu.visit.toInt(),
-                                        openPanel = com.pokedaisy.app.companion.ui.FieldHudPanel.SUMMARY to 0,
-                                        openTick = tips?.summaryRequest ?: 0,
-                                        onTap = { FeatureTips.used(TipId.HUD) },
-                                        onInputCapture = { panels.captureOverlay(IosGameScreen.Overlay.FIELD_HUD, it) },
-                                        onTouchScreen = if (nds && panels.dsFloats) panels::toggleDsTouch else null,
-                                        dsCorner = panels.dsCornerTaken,
-                                        dsClearBottom = panels.dsHudClear, dsRoom = panels.dsRoom,
-                                        onOpenCompanion = if (!panels.portrait && (!panels.state.side.shown || panels.state.side.isWindow))
-                                            ({ panels.toggleCompanion() }) else null)
+                                    // The game itself now bleeds edge to edge under the notch/home indicator; the HUD
+                                    // stays inside the safe area so its corners are never cut off.
+                                    Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                                        com.pokedaisy.app.companion.ui.FieldHud(snapshot, hudShown, hudSettings.fieldHudStyle,
+                                            modifier = Modifier.graphicsLayer { alpha = hudAlpha },
+                                            clearTop = clear.first, clearBottom = clear.second,
+                                            itemUse = items, fly = fly, frame = panels.hudFrame(), avoid = panels.hudAvoid(),
+                                            closePanels = panels.quickMenu.visit.toInt(),
+                                            openPanel = com.pokedaisy.app.companion.ui.FieldHudPanel.SUMMARY to 0,
+                                            openTick = tips?.summaryRequest ?: 0,
+                                            onTap = { FeatureTips.used(TipId.HUD) },
+                                            onInputCapture = { panels.captureOverlay(IosGameScreen.Overlay.FIELD_HUD, it) },
+                                            onTouchScreen = if (nds && panels.dsFloats) panels::toggleDsTouch else null,
+                                            dsCorner = panels.dsCornerTaken,
+                                            dsClearBottom = panels.dsHudClear, dsRoom = panels.dsRoom,
+                                            onOpenCompanion = if (!panels.portrait && (!panels.state.side.shown || panels.state.side.isWindow))
+                                                ({ panels.toggleCompanion() }) else null)
+                                    }
                                 }
                                 com.pokedaisy.app.companion.ui.MoveLearningOverlay(
                                     hudSettings.fieldHud, panels.portrait, snapshot, hudSettings.fieldHudStyle)

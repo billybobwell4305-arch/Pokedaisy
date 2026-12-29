@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -802,14 +803,17 @@ internal class IosGameScreen(
                     val tabletopMargin = if (foldLayout.tabletop && prefs.tabletopControlsBottom) {
                         tabletopSideMargin(constraints.maxWidth).toFloat()
                     } else 0f
-                    if (visible) touch.Controls(
-                        gameBoy,
-                        foldLayout.touchUpright,
-                        ds = nds,
-                        passMisses = nds || (foldLayout.tabletop && prefs.tabletopControlsBottom),
-                        bottomAligned = foldLayout.controlsBelowGame,
-                        sideMarginPx = tabletopMargin,
-                    )
+                    // The game picture is full-bleed, but keep the touch pad out of the notch and home-indicator corners.
+                    if (visible) Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                        touch.Controls(
+                            gameBoy,
+                            foldLayout.touchUpright,
+                            ds = nds,
+                            passMisses = nds || (foldLayout.tabletop && prefs.tabletopControlsBottom),
+                            bottomAligned = foldLayout.controlsBelowGame,
+                            sideMarginPx = tabletopMargin,
+                        )
+                    }
                 },
                 gameOverlay = {
                     CompositionLocalProvider(
