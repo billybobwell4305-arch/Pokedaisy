@@ -122,7 +122,7 @@ def skip_ws(text, pos):
 
 def read_toml(path):
     """[(table name, {lead, entries: [(key, value, lead, trail, line)], end, line})], checked against tomllib."""
-    rel = os.path.relpath(path, ROOT)
+    rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
     # tomllib is the authority on the syntax; this reader must agree with it (checked at the end).
     try:
         with open(path, "rb") as fh:
@@ -274,9 +274,9 @@ def new_schema(name, kt_file, cls):
         if f["default"] is not None:
             out.append(f"default = {toml_default(f['default'], schema_type(f['kotlin']))}")
     path = os.path.join(SCHEMAS, name + ".toml")
-    with open(path, "w", encoding="utf-8") as fh:
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(out) + "\n")
-    print(f"gen_gamedata: wrote {os.path.relpath(path, ROOT)}")
+    print(f"gen_gamedata: wrote {os.path.relpath(path, ROOT).replace(os.sep, "/")}")
 
 
 # --- schemas ---
@@ -289,7 +289,7 @@ def load_schema(name):
     if name in _schemas:
         return _schemas[name]
     path = os.path.join(SCHEMAS, name + ".toml")
-    rel = os.path.relpath(path, ROOT)
+    rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
     if not os.path.exists(path):
         raise GameDataError(f"no schema {rel}")
     tables = read_toml(path)
@@ -340,7 +340,7 @@ def load_configs(schema):
     paths = [p for p in glob.glob(os.path.join(GAMEDATA, "gen3", "**", "*.toml"), recursive=True)
              if not p.startswith(RECORDS + os.sep) and os.path.basename(p) != "area_maps.toml"]
     for path in sorted(paths, key=file_rank):
-        rel = os.path.relpath(path, ROOT)
+        rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
         tables = read_toml(path)
         if tables[0]["entries"]:
             fail(f"{rel}:{tables[0]['entries'][0][4]}", "keys before the first [config.*]")
@@ -847,7 +847,7 @@ def load_records():
     another record with `base`) and [list.NAME] (`of` = Int / Long, `items` = numbers or Kotlin names)."""
     records = {}
     for path in sorted(glob.glob(os.path.join(RECORDS, "*.toml"))):
-        rel = os.path.relpath(path, ROOT)
+        rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
         tables = read_toml(path)
         if tables[0]["entries"]:
             fail(f"{rel}:{tables[0]['entries'][0][4]}", "keys before the first [record.*] / [list.*]")
@@ -1475,7 +1475,7 @@ def c_loose_table(key, spec, where):
 
 
 def c_target(path, configs, records, schema):
-    rel = os.path.relpath(path, ROOT)
+    rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
     tables = read_toml(path)
     top = {k: v for k, v, *_ in tables[0]["entries"]}
     names, parts, wanted, texts, packed, loose = {}, {}, [], {}, {}, {}
@@ -1883,16 +1883,16 @@ def main():
         sys.exit(f"gen_gamedata: {e}")
     summary = f"{len(configs)} configs, {len(records)} records"
     if "--check" in sys.argv:
-        stale = [os.path.relpath(path, ROOT) for path, text in outputs
+        stale = [os.path.relpath(path, ROOT).replace(os.sep, "/") for path, text in outputs
                  if (open(path, encoding="utf-8").read() if os.path.exists(path) else "") != text]
         if stale:
             sys.exit(f"gen_gamedata: {', '.join(stale)} stale or edited by hand - run `make gamedata` and commit the result")
         print(f"gen_gamedata: {len(outputs)} files up to date ({summary})")
         return
     for path, text in outputs:
-        with open(path, "w", encoding="utf-8") as fh:
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
-    print(f"gen_gamedata: {summary} -> {', '.join(os.path.relpath(p, ROOT) for p, _ in outputs)}")
+    print(f"gen_gamedata: {summary} -> {', '.join(os.path.relpath(p, ROOT).replace(os.sep, "/") for p, _ in outputs)}")
 
 
 if __name__ == "__main__":

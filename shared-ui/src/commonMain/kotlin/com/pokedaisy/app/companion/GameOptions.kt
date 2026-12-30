@@ -170,7 +170,8 @@ class GameOptions internal constructor(
         desired.update { it.copy(full = found.takeIf { on }) }
     }
     fun setLevelCap(found: LevelCap.Found?, level: Int) {
-        desired.update { it.copy(cap = found.takeIf { level in 1..99 }, level = level.takeIf { it in 1..99 } ?: 0) }
+        val max = found?.maxLevel ?: 100
+        desired.update { it.copy(cap = found.takeIf { level in 1 until max }, level = level.takeIf { it in 1 until max } ?: 0) }
     }
     fun setQuietOptions(beep: Boolean, poison: Boolean) {
         beepWanted.value = beep

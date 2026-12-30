@@ -101,6 +101,8 @@ data class GuideTables(
     /** The save's progress also carries SaveBlock2's trainer ID ([GBA_VAR_TRAINER_ID]): Wishes of Tomorrow's randomizer
      * swaps the wild Pokémon by it ([WishesRandomizer]). */
     val trainerIdVar: Boolean = false,
+    /** The game's MAX_LEVEL (150 in Team Rocket Edition 2026 v3.1): LEVEL CAP follows the guide's bosses up to it. */
+    val maxLevel: Int = 100,
 )
 
 /** GetCurrentMapWildMonHeaderId's `i++` at night: the next header when it's the same map, while gLocalTime's hour
@@ -1346,6 +1348,8 @@ val GUIDE_TABLES_TEAM_ROCKET_V3_1 = GUIDE_TABLES_TEAM_ROCKET_V3.copy(
     trainers = 0x0850F568L,
     learnsets = 0x08975950L,
     wildHeaders = 0x0909E11CL,
+    guide = GuideId.TEAM_ROCKET_V3_1,
+    maxLevel = 150,
 )
 
 /**

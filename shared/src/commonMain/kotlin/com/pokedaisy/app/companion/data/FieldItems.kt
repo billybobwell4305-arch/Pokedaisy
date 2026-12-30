@@ -58,6 +58,9 @@ data class FieldItemFns(
     /** QUICK HATCH: the daycare's step counter is a u32 that hatches past 255 (pokeemerald-expansion's struct DayCare,
      * P_EGG_CYCLE_LENGTH GEN_3: Heart and Soul), not retail's byte that hatches at 255. */
     val daycareCounterU32: Boolean = false,
+    /** The step-counter value to write so the next step reaches the game's hatch threshold: default 254 for retail's
+     * byte / 255 for expansion's u32, and 127 where the game hatches past 127 (Team Rocket Edition v3). */
+    val daycareCounterNextStep: Int? = null,
     /** The Repels' item ids (REPEL, SUPER, MAX: [REPEL_ITEMS] in every Gen 3 game; SoulGold's own 114..116). */
     val repelItems: Set<Int> = REPEL_ITEMS,
     /** The [repelVar] bit a Lure sets (newer expansion: 0x8000, its steps below it); a Repel can go on while a Lure
@@ -88,6 +91,7 @@ data class FieldItemFns(
     val itemImportanceOff get() = itemNameLen + 10
     val itemPocketOff get() = itemNameLen + 12
     val itemFieldUseOff get() = itemFieldUseOffset ?: (itemNameLen + 14)
+    val daycareHatchStep get() = daycareCounterNextStep ?: if (daycareCounterU32) 255 else 254
 }
 
 /**
@@ -157,6 +161,9 @@ data class PartyItemFns(
     /** Explicit MON_DATA_IS_EGG when extra fields were added between MON_DATA_SPECIES and MON_DATA_IS_EGG (Heart and
      * Soul: shift is +7 for SPECIES/HELD_ITEM/MOVE1/PP/MAIL, but POKERUS_STRAIN / POKERUS_DAYS_LEFT push IS_EGG to 54). */
     val isEggFieldOverride: Int? = null,
+    /** Explicit MON_DATA_MAIL where a build's enum moved it independently of [monFieldShift] (Team Rocket Edition v3:
+     * 67 while its species / held item / moves keep the +7 shift). */
+    val mailFieldOverride: Int? = null,
 ) {
     val functions get() = listOfNotNull(getMonData, setMonData, itemNoEffect, itemEffect, addBagItem).filter { it != 0L }
     val usable get() = medicine + ppOneMove + ppAllMoves
@@ -164,7 +171,7 @@ data class PartyItemFns(
     val heldItemField get() = MON_DATA_HELD_ITEM + monFieldShift
     val move1Field get() = MON_DATA_MOVE1 + monFieldShift
     val isEggField get() = isEggFieldOverride ?: (MON_DATA_IS_EGG + monFieldShift)
-    val mailField get() = MON_DATA_MAIL + monFieldShift
+    val mailField get() = mailFieldOverride ?: (MON_DATA_MAIL + monFieldShift)
 }
 
 /** Whether the running ROM has [fns]' functions (its party ones too) where they're expected. */
@@ -357,6 +364,107 @@ val FIELD_ITEMS_HEART_AND_SOUL = FieldItemFns(
     ),
     flight = FLIGHT_HEART_AND_SOUL,
     daycareCounterU32 = true,
+)
+
+/** Team Rocket Edition 2026 v3.1 medicine items (ItemUseOutOfBattle_Medicine 0x0812A528 in gItemsInfo, excluding Blue
+ * Flute 117): Potion .. Full Heal, Berry Juice, Sweet Heart .. Big Malasada, Vitamins, Feathers, Status/HP Berries,
+ * Jubilife Muffin, Remedies and Mochis. */
+private val TRE_V3_MEDICINE_ITEMS: Set<Int> =
+    (28..48).toSet() + setOf(53) + (55..70) + (73..78) + (534..538) + setOf(540, 542, 543, 857) + (858..860) + (992..997)
+
+/**
+ * Pokémon Team Rocket Edition 2026 v3.1 (pokeemerald-expansion 1.14.4, closed): the bag's USE / GIVE / TAKE, Repels,
+ * TRADE EVOLUTIONS and QUICK HATCH. Function addresses verified in the official Spanish v3.1 ROM by their
+ * disassembly and CRC32:
+ * - VarGet 0x080E5C8C / VarSet 0x080E5D20, CheckBagHasItem 0x0812B78C, RemoveBagItem 0x0812C2C8, AddBagItem 0x0812C124,
+ *   ArePlayerFieldControlsLocked 0x081A40DC (the field lock trio's test).
+ * - GetMonData2 0x081889D0, SetMonData 0x08189C10, ExecuteTableBasedItemEffect 0x0818EB4C. Its MON_DATA enum has
+ *   species 18 / held item 19 / move1 20 / friendship 39 (the +7 expansion shift) but isEgg 50 and mail 67, two earlier
+ *   than expansion 1.14.4's 52 / 69 (verified in GetBoxMonData's jump tables).
+ * - gItemsInfo 0x088D17EC, 1049 0x2C-byte records: fieldUseFunc +0x08, holdEffectParam +0x1D, packed
+ *   importance:2|notConsumed:1|pocket:5 +0x1E. Pockets: items 0, medicine 1, TM/HM 2, key items 3, balls 4, battle
+ *   items 5, berries 6, mega stones 7. TRE's own ids: Repels 122..124, Lures 125..127 (Lure bit 0x8000), TMs 602..847,
+ *   HMs 848..855, mail 207..218, HP Up 65 / Health Feather 73 / Health Mochi 992, Ethers 49,50 / Elixir 51,52 /
+ *   Leppa Berry 539 / PP Up 71 / PP Max 72.
+ * - Day-care step counter: SaveBlock1+0x3380 (TryProduceOrHatchEgg's `movs r3,#0xCE; lsls r3,r3,#6` at 0x080D2306),
+ *   a u32 that hatches when its incremented value is > 0x7F (cmp r3, #0x7F; bhi at 0x080D2314).
+ * - PC anywhere: ScriptContext_SetupScript 0x081A4174, gSpecials 0x0820CB9C, ShowPokemonStorageSystemPC special 57
+ *   (0x0817EA4D; `movs r1,#0x50` / CreateTask(Task_PCMainMenu) / LockPlayerFieldControls).
+ * - TMs / HMs from the bag: gItemsInfo TM01 (602)..HM08 (855) field use 0x08129680 -> gSpecialVar_ItemId 0x02006248,
+ *   gItemUseCB 0x03006120, ItemUseCB_TMHM 0x081579E8, CB2_ShowPartyMenuForItemUse 0x0815AC60, CB2_InitPartyMenu
+ *   0x08156F58, SetMainCallback2 0x08138BAC, CB2_ReturnToField 0x0814CF74, CleanupOverworldWindowsAndTilemaps 0x0814C830,
+ *   FadeScreen 0x081146F4. gPartyMenu 0x02038D74, slotId at +0x0D.
+ * - FLASH: FlagGet 0x080E5EE8, SetUpFieldMove_Flash 0x08117D48 (gMapHeader.cavern +0x16, lit flag 0x59E), field callbacks
+ *   0x0811785C / 0x080CDDE8, gFieldCallback2 0x03006114, gPostMenuFieldCallback 0x02038DA0, gMapHeader 0x020011A0.
+ *   Its field-move entry's IsFieldMoveUnlocked_Flash is a constant TRUE, so no badge is asked for.
+ * - FLY: FlagGet 0x080E5EE8, gFieldMoveInfo's FLY entry (SetUpFieldMove_Fly 0x081573BC, IsFieldMoveUnlocked_Fly constant
+ *   TRUE), GetMapsecType 0x08191E6C (496 sections, types CITY_CANFLY 2 / BATTLE_FRONTIER 4), FadeScreen 0x081146F4,
+ *   sMapHealLocations 0x08E6F1B0 (496 x {group, num, heal}), SetWarpDestinationToHealLocation 0x0814B300,
+ *   SetWarpDestinationToMapWarp 0x0814B27C, ReturnToFieldFromFlyMapSelect 0x08105324.
+ */
+val FIELD_ITEMS_TEAM_ROCKET_V3_1 = FieldItemFns(
+    varGet = 0x080E5C8CL, varSet = 0x080E5D20L, checkBagHasItem = 0x0812B78CL, removeBagItem = 0x0812C2C8L,
+    fieldControlsLocked = 0x081A40DCL, repelVar = 0x4021, items = 0x088D17ECL,
+    codeCrcs = listOf(0xAEDB0050L, 0xC6FC58DDL, 0xF015A5BBL, 0x410A25CDL, 0x71FE1DDCL),
+    itemParamOffset = 0x1D,
+    repelItems = setOf(122, 123, 124),
+    repelLureBit = 0x8000,
+    itemFieldUseOffset = 0x08,
+    itemPackedPocketOff = 0x1E,
+    party = PartyItemFns(
+        getMonData = 0x081889D0L, setMonData = 0x08189C10L, itemNoEffect = null, itemEffect = 0x0818EB4CL,
+        addBagItem = 0x0812C124L, party = 0x020395C8L, partyCount = 0x02039369L, scratch = 0x0203FFF0L,
+        itemCount = 1049, unholdablePockets = setOf(2, 3), // POCKET_TM_HM, POCKET_KEY_ITEMS
+        codeCrcs = listOf(0xA4CCD126L, 0x575E24A3L, 0xBC0A6C99L, 0x2B2F4A90L),
+        medicine = TRE_V3_MEDICINE_ITEMS,
+        ppOneMove = setOf(49, 50, 539, 71, 72), // Ether, Max Ether, Leppa Berry, PP Up, PP Max
+        ppBoost = setOf(71, 72), // PP Up, PP Max
+        ppAllMoves = setOf(51, 52), // Elixir, Max Elixir
+        mail = (207..218).toSet(), // ITEM_ORANGE_MAIL .. ITEM_RETRO_MAIL
+        hpEvItems = setOf(65, 73, 992), // ITEM_HP_UP, ITEM_HEALTH_FEATHER, ITEM_HEALTH_MOCHI
+        shedinja = 292, // SPECIES_SHEDINJA (National Dex)
+        useFuncs = setOf(0x0812A528L, 0x0812A5ECL, 0x0812A608L, 0x0812A73CL), // Medicine, PP, PPUp, Repel
+        monFieldShift = 7,
+        isEggFieldOverride = 50,
+        mailFieldOverride = 67,
+    ),
+    tradeEvo = TRADE_EVO_TEAM_ROCKET_V3_1,
+    pc = PcFns(
+        setupScript = 0x081A4174L, special = 57, specials = 0x0820CB9CL, pcFn = 0x0817EA4DL,
+        codeCrcs = listOf(0x4B23B33EL, 0x9EBAB8B4L),
+    ),
+    tm = TmFns(
+        specialVarItemId = 0x02006248L, itemUseCb = 0x03006120L, itemUseCbTmhm = 0x081579E8L,
+        showPartyMenuForItemUse = 0x0815AC60L, partyMenu = 0x02038D74L, partyMenuSlotOff = 0x0D,
+        initPartyMenu = 0x08156F58L, mainCallback2 = 0x03005CD0L, setMainCallback2 = 0x08138BACL,
+        returnToField = 0x0814CF74L, cleanupOverworld = 0x0814C830L, fadeScreen = 0x081146F4L,
+        lockControls = 0x081A40BCL, unlockControls = 0x081A40D0L,
+        codeCrcs = listOf(0x41639431L, 0x86E5613DL, 0x2F7F7FC4L, 0xB3148CE7L, 0x75E9EFFAL, 0x10452D62L, 0x9EE5A5A8L, 0x2ACECC10L, 0x7C0C8313L),
+        firstTm = 602, lastHm = 855,
+    ),
+    flash = FlashFns(
+        flagGet = 0x080E5EE8L, badgeFlag = NO_BADGE, litFlag = 0x59E, setUpFieldMoveFlash = 0x08117D48L,
+        menuFieldCallback = 0x03006114L, postMenuFieldCallback = 0x02038DA0L,
+        fieldCallbacks = listOf(0x0811785CL, 0x080CDDE8L), partyMenuSlotId = 0x02038D81L,
+        mapHeader = 0x020011A0L, caveOff = 0x16,
+        codeCrcs = listOf(0x6DE8DF3FL, 0x7131BF87L, 0xFD9E1F0DL, 0xD946A522L),
+        monMoveField = 20, monEggField = 50,
+    ),
+    fly = FlyFns(
+        flagGet = 0x0810602CL, badgeFlag = 0, setUpFieldMoveFly = 0x081573BCL, getMapsecType = 0x08191E6CL,
+        fadeScreen = 0x081146F4L, lockControls = 0x081A40BCL, unlockControls = 0x081A40D0L, setFlyWarpDestination = 0,
+        partyMenuSlotId = 0x02038D81L, destinations = 0x08E6F1B0L, firstMapsec = 0, count = 496,
+        codeCrcs = listOf(0x31928F34L, 0xDFBE09A1L, 0xE391999EL, 0x9EE5A5A8L, 0x2ACECC10L, 0x7C0C8313L, 0xD7A1FDDCL, 0x25305255L, 0xBAF37C28L),
+        flyTypes = setOf(2, 4), extraMapsecs = emptyList(), monMoveField = 20, monEggField = 50,
+        mapHeader = 0x020011A0L,
+        healWarp = HealWarp(
+            toHealLocation = 0x0814B300L, toMapWarp = 0x0814B27CL, returnToField = 0x08105324L,
+            saveBlock2Ptr = 0L, special = emptyMap(), genderMapsec = -1, maleHeal = 0, femaleHeal = 0,
+        ),
+    ),
+    bagActions = true,
+    daycareCounterU32 = true,
+    daycareCounterNextStep = 127,
 )
 
 /** Heart & Soul Deutsch: the native storage menu opened and closed headless with this script and field lock. */

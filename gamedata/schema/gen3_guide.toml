@@ -61,6 +61,12 @@ kotlin = 'GuideId'
 type = 'ref'
 default = 'GuideId.FIRERED'
 
+# The game's maximum level (Team Rocket Edition v3.1: MAX_LEVEL 150; retail: 100).
+[field.maxLevel]
+kotlin = 'Int'
+type = 'int'
+default = 100
+
 # struct Trainer's size and where its name / party size / party pointer sit.
 [field.trainerStride]
 kotlin = 'Int'

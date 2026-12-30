@@ -56,6 +56,22 @@ val TRADE_EVO_HEART_AND_SOUL = TradeEvoFns(
     expansionGetEvo = true,
 )
 
+/**
+ * Team Rocket Edition 2026 v3.1 (`pokeemerald-expansion` 1.14.4): 6-arg GetEvolutionTargetSpecies (0x0818B94C),
+ * BeginEvolutionScene (0x080FA414), gCB2_AfterEvolution (0x03002F54, the literal pool EvolutionScene loads before
+ * SetMainCallback2), CB2_ReturnToField (0x0814CF74), LockPlayerFieldControls (0x081A40BC); each function's first 32 bytes
+ * verified in the official Spanish v3.1 ROM.
+ */
+val TRADE_EVO_TEAM_ROCKET_V3_1 = TradeEvoFns(
+    getEvolutionTarget = 0x0818B94CL,
+    beginEvolutionScene = 0x080FA414L,
+    afterEvolution = 0x03002F54L,
+    returnToField = 0x0814CF74L,
+    lockControls = 0x081A40BCL,
+    codeCrcs = listOf(0x40B99C2DL, 0x2DAED66DL, 0x75E9EFFAL, 0x2ACECC10L),
+    expansionGetEvo = true,
+)
+
 /** The trade evolution calls for a ROM, by what the companion detected it as: retail FireRed / LeafGreen / Emerald in every
  * language and revision, plus supported `pokeemerald-expansion` ROMs (Heart and Soul v2.0.6). The code CRCs still decide. */
 fun tradeEvoFor(kind: GameKind?, gameCode: String, revision: Int, hack: Boolean): TradeEvoFns? = when {

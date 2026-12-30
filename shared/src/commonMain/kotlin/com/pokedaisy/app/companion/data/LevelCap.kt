@@ -36,8 +36,9 @@ object LevelCap {
 
     /** [sites]: Gen 3's two checks; [writer]: a game's own writes for a cap instead (a Game Boy cart's hook, trampoline and
      * MAX_LEVEL cuts; a gcc build's challenge cap, [findChallengeCap]); [ds]: a DS game's, whose battle code its native side
-     * patches itself (pk_nds_field.cpp's pk_nds_level_cap_tick). */
-    class Found(val sites: List<Site>, val ds: Boolean = false, val writer: ((Int) -> List<InstantText.Write>)? = null)
+     * patches itself (pk_nds_field.cpp's pk_nds_level_cap_tick); [maxLevel]: the game's MAX_LEVEL (150 in TRE 2026). */
+    class Found(val sites: List<Site>, val ds: Boolean = false, val maxLevel: Int = 100,
+                val writer: ((Int) -> List<InstantText.Write>)? = null)
 
     /** The DS games whose battle EXP checks are known (Platinum rev 1, HeartGold / SoulSilver, Black / White / Black 2 /
      * White 2, US / Europe), on every DS core; null = N/A (a hack keeping retail's header, another cart). */
@@ -73,8 +74,46 @@ object LevelCap {
 
     /** [at] = Cmd_getexp's ROM offset from a game kit ([com.pokedaisy.app.companion.kits.KitFeatures]), else searched. */
     fun find(rom: LittleEndianReader, at: Int? = null): Found? {
-        val c = ExpShare.getexp(rom, at) ?: return if (at == null) findChallengeCap(rom) ?: findPartyLevelCap(rom) else null
-        return getexpChecks(rom, c) ?: if (at == null) findPartyLevelCap(rom) else null
+        val c = ExpShare.getexp(rom, at)
+        if (c != null) return getexpChecks(rom, c) ?: if (at == null) findPartyLevelCap(rom) else null
+        if (at != null) return findGccGetexp(rom, at)
+        return findGccGetexp(rom) ?: findChallengeCap(rom) ?: findPartyLevelCap(rom)
+    }
+
+    /**
+     * A gcc pokeemerald-expansion getexp that checks MAX_LEVEL directly (Team Rocket Edition 2026, MAX_LEVEL 150):
+     * its case 2 caches the level (`movs r3, r8`) and its checks are two `cmp rN, #150` + branch, the second right
+     * after `movs r1, #MON_DATA_LEVEL; bl GetMonData` and followed by its skip `b`. Found by that pair, unique in the
+     * ROM. Both checks become "the cap or above" exactly like the agbcc ones ([writes]), with max level 150.
+     */
+    internal fun findGccGetexp(rom: LittleEndianReader, at: Int? = null): Found? {
+        val n = rom.limit() and 1.inv()
+        fun h(i: Int) = if (i in 0 until n - 1) rom.getShort(i).toInt() and 0xFFFF else -1
+        val beq = ArrayList<Int>()
+        val bne = ArrayList<Int>()
+        fun scan(from: Int, to: Int) {
+            var i = from
+            while (i < to) {
+                val w = h(i)
+                if (w and 0xF800 == 0x2800 && w and 0xFF == 150) {
+                    val b = h(i + 2)
+                    if (b and 0xFF00 == 0xD000) beq += i
+                    else if (b and 0xFF00 == 0xD100 && (4..12 step 2).any { k ->
+                            h(i - k) == (0x2100 or 0x3C) &&
+                                ((h(i - k + 2) and 0xF800 == 0xF000 && h(i - k + 4) and 0xF800 == 0xF800) ||
+                                    (h(i - k + 4) and 0xF800 == 0xF000 && h(i - k + 6) and 0xF800 == 0xF800))
+                        } && h(i + 4) and 0xF800 == 0xE000) bne += i
+                }
+                i += 2
+            }
+        }
+        if (at != null) scan(at, minOf(n, at + BODY)) else scan(0, n)
+        val pairs = beq.flatMap { p -> bne.filter { q -> q - p in 0x100..0x900 }.map { p to it } }
+        val (first, second) = pairs.singleOrNull() ?: return null
+        val sites = listOf(first, second).map { addr ->
+            Site(ROM_BASE + addr, ByteArray(4) { rom.get(addr + it) }, (rom.get(addr + 3).toInt() and 0xFF) == 0xD0)
+        }
+        return Found(sites, maxLevel = 150)
     }
 
     /** getexp's two `cmp r0, #100` level checks from [c] (Cmd_getexp's ROM offset), or null. */
@@ -194,9 +233,9 @@ object LevelCap {
         return Found(emptyList()) { cap -> listOf(InstantText.Write(ROM_BASE + at, now, byteArrayOf(cap.toByte(), 0x20, 0x70, 0x47))) }
     }
 
-    /** [f]'s writes for a cap of [level] (1..99): each `cmp r0, #level` and its branch taken on "at or past it". */
+    /** [f]'s writes for a cap of [level] (up to the game's MAX_LEVEL - 1): each `cmp rN, #level` and its branch taken on "at or past it". */
     fun writes(f: Found, level: Int): List<InstantText.Write> {
-        require(level in 1 until MAX_LEVEL)
+        require(level in 1 until f.maxLevel)
         if (f.ds) return emptyList()
         f.writer?.let { return it(level) }
         return f.sites.map { s ->
@@ -210,12 +249,14 @@ object LevelCap {
 
     /**
      * The cap for [snap]'s save: the top level of the first boss its guide still has ahead, or null (no guide with
-     * bosses, the teams unknown, every boss beaten, or a top level of 100). A boss whose team the save can't settle (a
-     * difficulty) counts its highest. Reads the ROM's trainer table the first time: off the UI thread.
+     * bosses, the teams unknown, every boss beaten, or a top level of the game's MAX_LEVEL). A boss whose team the save
+     * can't settle (a difficulty) counts its highest. Reads the ROM's trainer table the first time: off the UI thread.
+     * Team Rocket Edition 2026's max level is 150, so its DLC and Hoenn bosses (levels 100-114) are capped too.
      */
     fun next(snap: SnapshotView): Cap? {
         val p = snap.progress ?: return null
         val live = snap.guideTables
+        val maxLevel = live?.maxLevel ?: MAX_LEVEL
         val guide = gameGuide(guideId(snap.game, live)) ?: return null
         // A Game Boy game's teams come from its guide's world; a GBA game's from the ROM's trainer table.
         if (live == null && guide.world == null && guide.bosses.none { it.level != null }) return null
@@ -230,11 +271,11 @@ object LevelCap {
         // eighth badge was Lorelei's, so the team couldn't grow for the champion).
         val run = if (boss.where in LEAGUE) ahead.takeWhile { it.where == boss.where && !it.isDone(p) } else listOf(boss)
         val (top, title) = run.mapNotNull { b -> topOf(b)?.let { it to b.title } }.maxByOrNull { it.first } ?: return null
-        return if (top in 1 until MAX_LEVEL) Cap(top, title) else null
+        return if (top in 1 until maxLevel) Cap(top, title) else null
     }
 
     /** Where the guides put a League run's bosses: the Elite Four and the champion, fought one after another. */
-    internal val LEAGUE = setOf("POKéMON LEAGUE", "POKéMON LEAGUE REMATCH", "ZHERY LEAGUE", "LAUREN LEAGUE")
+    internal val LEAGUE = setOf("POKéMON LEAGUE", "POKéMON LEAGUE REMATCH", "ZHERY LEAGUE", "LAUREN LEAGUE", "KANTO LEAGUE")
 
     /** Whether [snap]'s game has a NEXT BOSS list for the cap to follow (null = not known yet: no save read). */
     fun hasBosses(snap: SnapshotView): Boolean? {

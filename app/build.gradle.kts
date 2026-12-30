@@ -242,7 +242,7 @@ kotlin {
 // (licenses.txt; a line "=== <name>" starts each part).
 val licensesAsset by tasks.registering {
     val parts = listOf(
-        "PokeDaisy (NOTICE)" to "NOTICE",
+        "PokeDaisy (NOTICE) - modified unofficial fork" to "NOTICE",
         "GNU General Public License v3 (PokeDaisy)" to "LICENSE",
         "mGBA - Mozilla Public License 2.0" to "third_party/mgba/LICENSE",
         "blip_buf (in mGBA) - GNU LGPL 2.1" to "third_party/mgba/src/third-party/blip_buf/license.txt",

@@ -124,3 +124,9 @@ default = 0
 kotlin = 'Int?'
 type = 'int'
 default = 'none'
+
+# Explicit MON_DATA_MAIL where a build's enum moved it independently of [monFieldShift] (Team Rocket Edition v3: 67).
+[field.mailFieldOverride]
+kotlin = 'Int?'
+type = 'int'
+default = 'none'

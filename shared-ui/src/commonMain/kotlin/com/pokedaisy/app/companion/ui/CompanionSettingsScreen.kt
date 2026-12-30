@@ -74,7 +74,7 @@ val STATUS_BAR_PLACES = listOf(tk("OFF"), tk("GAME"), tk("COMPANION"))
 
 fun statusBarLabel(on: Boolean, onCompanion: Boolean) = STATUS_BAR_PLACES[if (!on) 0 else if (onCompanion) 2 else 1]
 
-internal enum class Page(val title: String) { HOME(tk("SETTINGS")), TABS(tk("TAB BAR")), HOME_TAB(tk("HOME TAB")), BUTTONS(tk("GAME BUTTONS")), HOTKEYS(tk("HOTKEYS")), SHADERS(tk("SHADERS")), FIELD_HUD(tk("HUD")), QUICK_MENU(tk("QUICK MENU")), TOUCH(tk("TOUCH CONTROLS")), SPEED(tk("SPEED OPTIONS")), DISPLAY(tk("DISPLAY OPTIONS")), AUTO_ZOOM(tk("AUTO ZOOM")), BATTLE(tk("BATTLE")), QOL(tk("QUALITY OF LIFE")), OVERLAYS(tk("OVERLAY")), CHEATS(tk("CHEATS")), CHEAT_ADD(tk("ADD CODE")), TWEAKS(tk("TWEAKS")), COOP_PARTNERS(tk("PARTNERS")), HELP(tk("HELP")), BUG_REPORT(tk("SEND A BUG REPORT")) }
+internal enum class Page(val title: String) { HOME(tk("SETTINGS")), TABS(tk("TAB BAR")), HOME_TAB(tk("HOME TAB")), BUTTONS(tk("GAME BUTTONS")), HOTKEYS(tk("HOTKEYS")), SHADERS(tk("SHADERS")), FIELD_HUD(tk("HUD")), QUICK_MENU(tk("QUICK MENU")), TOUCH(tk("TOUCH CONTROLS")), SPEED(tk("SPEED OPTIONS")), DISPLAY(tk("DISPLAY OPTIONS")), AUTO_ZOOM(tk("AUTO ZOOM")), BATTLE(tk("BATTLE")), QOL(tk("QUALITY OF LIFE")), OVERLAYS(tk("OVERLAY")), CHEATS(tk("CHEATS")), CHEAT_ADD(tk("ADD CODE")), TWEAKS(tk("TWEAKS")), COOP_PARTNERS(tk("PARTNERS")), HELP(tk("HELP")), LICENSES(tk("LICENSES")), BUG_REPORT(tk("SEND A BUG REPORT")) }
 
 /** Where BACK from a page goes: SHADERS opens from DISPLAY OPTIONS, the rest from HOME. */
 internal val Page.parent: Page get() = when (this) {
@@ -462,7 +462,7 @@ fun CompanionSettingsScreen(
                             settings.coopUnpair(p.ownSave); tick++
                         }
                     } + SettingRow(tk("CANCEL"), null) { page = Page.HOME }
-                    Page.HELP, Page.BUG_REPORT -> emptyList()
+                    Page.HELP, Page.LICENSES, Page.BUG_REPORT -> emptyList()
                 }
             }
             // SETTINGS FOR (GameSettings.kt): the game's own settings, made only here.
@@ -479,8 +479,11 @@ fun CompanionSettingsScreen(
             // (HUD) kept the focus in the next page's row at the same place - near the bottom of SETTINGS > HUD - while the
             // white cursor showed its top row: DOWN went nowhere, UP walked up from the bottom.
             androidx.compose.runtime.key(page) {
+                // LICENSES: attribution, modified-fork notice and source of this build.
+                if (page == Page.LICENSES) {
+                    LicensesPage(m, Modifier.fillMaxWidth().weight(1f))
                 // HELP: the manual, read from the docs API (no search box: the bottom screen can't host a keyboard).
-                if (page == Page.HELP) {
+                } else if (page == Page.HELP) {
                     val source = remember { DocsSources.get() }
                     DocsReader(ui.docs, m, source, Modifier.fillMaxWidth().weight(1f), searchable = application, onOpenUrl = onOpenUrl)
                 } else if (page == Page.BUG_REPORT && settings?.bugReports != null) {
@@ -1777,7 +1780,55 @@ private fun homeRows(
         detailedLogRow().takeIf { s.bugReports != null },
         // The manual: every tab and setting explained (served by the website, kept for offline reading).
         SettingRow(tk("HELP"), null, setting = SharedSetting.HELP, opensPage = true) { navigate(Page.HELP) },
+        // The GPLv3 / section 7(b) attribution and this modified fork's source, kept visible in the app.
+        SettingRow(
+            tk("LICENSES"), null, opensPage = true,
+            subtitle = "Based on PokeDaisy by Lidor Itzhari - https://pokedaisy.com",
+        ) { navigate(Page.LICENSES) },
     )
+}
+
+/**
+ * About / legal notices: the required PokeDaisy attribution, the fact this is an unofficial modified fork,
+ * the GPLv3 source availability, the ROM-free distribution and the TRE / third-party credits.
+ */
+@Composable
+private fun LicensesPage(m: GbaTextMetrics, modifier: Modifier = Modifier) {
+    val small = rememberGbaTextMetrics(textScale = 1f)
+    val paragraphs = listOf(
+        "Based on PokeDaisy by Lidor Itzhari - https://pokedaisy.com" to true,
+        "PokeDaisy es software libre bajo GNU GPL v3 con el término adicional de atribución de la sección 7(b). " +
+            "PokeDaisy is free software under GNU GPL v3 with its additional attribution term (section 7(b))." to false,
+        "Esta es una versión modificada no oficial (fork) para Pokémon Team Rocket Edition 2026 (Español) v3.1. " +
+            "No está afiliada ni respaldada por PokeDaisy, Lidor Itzhari ni por los autores de TRE." to false,
+        "This is an unofficial modified fork for Pokémon Team Rocket Edition 2026 (Spanish) v3.1. It is not " +
+            "affiliated with or endorsed by PokeDaisy, Lidor Itzhari, or the creators of TRE." to false,
+        "Licencia / License: GNU GPL v3 + término adicional de atribución (sección 7(b)) / additional attribution " +
+            "term (section 7(b)). El código fuente modificado de esta versión está en / Modified source of this " +
+            "version: https://github.com/billybobwell4305-arch/Pokedaisy" to false,
+        "Esta versión se distribuye sin ROMs: no incluye ninguna ROM ni ROM parcheada. Necesitas tu propia copia " +
+            "legal de Pokémon Team Rocket Edition. / No ROMs are bundled: this build includes no ROM or patched ROM. " +
+            "Use your own legally dumped copy." to false,
+        "Pokémon Team Rocket Edition: Dragonsden Version es obra de Dragonsden y sus colaboradores. " +
+            "Pokémon Team Rocket Edition is by Dragonsden and its contributors." to false,
+        "Otros componentes / Third-party components: consulta NOTICE y Settings > LICENSES en Android / see " +
+            "NOTICE and the Android Settings > LICENSES screen for the full licenses of mGBA, melonDS, rcheevos, " +
+            "fonts, shaders and the other bundled libraries." to false,
+    )
+    Column(
+        modifier.verticalScroll(rememberScrollState()).padding(horizontal = m.u * 8, vertical = m.u * 4),
+        verticalArrangement = Arrangement.spacedBy(m.u * 4),
+    ) {
+        paragraphs.forEach { (text, heading) ->
+            GbaText(
+                text,
+                if (heading) OptionColors.value else OptionColors.label,
+                if (heading) OptionColors.valueShadow else OptionColors.labelShadow,
+                if (heading) m else small,
+                modifier = Modifier.fillMaxWidth(), maxLines = 100,
+            )
+        }
+    }
 }
 
 /** The CO-OP group: LINK (companion only, the state and why), PAIR (top screen), PARTNERS, RELAY (top screen) and RELAY ONLY. */

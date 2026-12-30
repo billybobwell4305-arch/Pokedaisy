@@ -7192,6 +7192,9 @@ val NATIVE_TEAM_ROCKET_V3 = NATIVE_EMERALD.copy(
     speciesMask = 0x07FF,
     moveMask = 0x07FF,
     ppMask = 0x7F,
+    // Expansion's BoxPokemon shinyModifier (u16 at +0x1E, bit 14 = high byte +0x1F's 0x40), read by GetBoxMonData's
+    // MON_DATA_IS_SHINY (0x08187DB6: ldrb [r0,#0x1F]; lsls #25; lsrs #31). HNS_PARTY_MON is vanilla's box with that bit.
+    partyMonLayout = HNS_PARTY_MON,
     battleTypeFlags = 0x020000A8L,
     battlersCount = 0x020000ACL,
     battlerPartyIndexes = 0x02000140L,
@@ -7249,6 +7252,8 @@ val NATIVE_TEAM_ROCKET_V3_1 = NATIVE_TEAM_ROCKET_V3.copy(
     itemIconTable = 0x088D1810L, // gItemsInfo[0].iconPic
     pokedex = POKEDEX_TEAM_ROCKET_V3_1,
     guideTables = GUIDE_TABLES_TEAM_ROCKET_V3_1,
+    // Bag USE / GIVE / TAKE / Repels, TRADE EVOLUTIONS and QUICK HATCH: addresses and code CRCs verified in v3.1.
+    fieldItems = FIELD_ITEMS_TEAM_ROCKET_V3_1,
 )
 
 // ---- gamedata/gen3/hacks/tmt2.toml ----

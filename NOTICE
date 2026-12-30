@@ -21,6 +21,33 @@ It must appear (1) in this NOTICE file, kept with the source; (2) in the
 work's README or equivalent documentation; and (3) where the work shows
 credits, an "About" screen or other Appropriate Legal Notices, there too.
 
+MODIFIED FORK (UNOFFICIAL)
+
+This source tree and the builds made from it are a modified, unofficial fork of
+PokeDaisy by Lidor Itzhari, maintained at
+https://github.com/billybobwell4305-arch/Pokedaisy
+
+It adds support, features and Spanish in-app guides for Pokémon Team Rocket
+Edition 2026 (Español) v3.1, including field items, trade evolutions, quick hatch,
+PC anywhere, TM/FLASH/FLY, shiny odds and a smart level cap that accounts for
+the DLC and Hoenn seasons.
+
+This fork is not the official PokeDaisy project and is not affiliated with or
+endorsed by Lidor Itzhari, pokedaisy.com, Nintendo, Game Freak, Creatures Inc.,
+The Pokémon Company, or the creators of Pokémon Team Rocket Edition.
+
+Required attribution, preserved in this fork:
+
+    Based on PokeDaisy by Lidor Itzhari - https://pokedaisy.com
+
+This fork is distributed under the same GNU GPL v3 with the additional
+attribution term above. The corresponding modified source is available at:
+https://github.com/billybobwell4305-arch/Pokedaisy
+
+No ROMs or patched ROMs are included in or distributed with this fork. You must
+provide your own legally obtained ROM. Pokémon Team Rocket Edition: Dragonsden
+Version is by Dragonsden and its contributors.
+
 THIRD-PARTY COMPONENTS
 
 The app shows every license below in full under Settings > LICENSES.

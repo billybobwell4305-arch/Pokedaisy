@@ -20,6 +20,20 @@
 
 </div>
 
+> **Modified unofficial fork — Pokémon Team Rocket Edition 2026 (Spanish) v3.1**
+>
+> **Based on PokeDaisy by Lidor Itzhari - https://pokedaisy.com**
+>
+> This is a modified, unofficial fork of PokeDaisy, maintained at
+> [github.com/billybobwell4305-arch/Pokedaisy](https://github.com/billybobwell4305-arch/Pokedaisy).
+> It adds Spanish support, features and in-app guides for Pokémon Team Rocket Edition 2026 (Español) v3.1
+> (field items, trade evolutions, quick hatch, PC anywhere, TM/FLASH/FLY, shiny odds, and a level cap that
+> accounts for the DLC and Hoenn seasons). It is not affiliated with or endorsed by Lidor Itzhari, pokedaisy.com,
+> Nintendo, Game Freak, Creatures Inc., The Pokémon Company, or the creators of Pokémon Team Rocket Edition.
+> It is licensed under the GNU GPL v3 with PokeDaisy's additional attribution term; the modified source is at the
+> link above. **No ROMs or patched ROMs are included or distributed** — use your own legally obtained ROM.
+> Pokémon Team Rocket Edition: Dragonsden Version is by Dragonsden and its contributors.
+
 PokeDaisy plays Game Boy, Game Boy Color, GBA and Nintendo DS games on Android handhelds (and iPhone, iPad, Linux,
 Windows, Mac, the 3DS, the Switch and the PS Vita), made for the Pokemon games
 from Red to Black 2 and White 2 and dozens of ROM hacks. Next to the game runs a live companion that reads it as you
@@ -472,6 +486,16 @@ PokeDaisy is free software under the [GNU GPL v3](LICENSE), with one
 keep the credit **"Based on PokeDaisy by Lidor Itzhari -
 https://pokedaisy.com"** in its documentation and credits.
 Forks must stay open source under the same license.
+
+This repository is a **modified, unofficial fork** by
+[billybobwell4305-arch](https://github.com/billybobwell4305-arch/Pokedaisy),
+not the official PokeDaisy project. The modified source stays available under the same
+GPL v3 plus the additional attribution term. It is not endorsed by Lidor Itzhari,
+pokedaisy.com, Nintendo, Game Freak, Creatures Inc., The Pokémon Company, or the
+creators of Pokémon Team Rocket Edition (Dragonsden and its contributors).
+**No ROMs or patched ROMs are bundled or distributed with this fork**;
+this app only adds support and Spanish guides, and you must use your own legally
+obtained ROM.
 
 PokeDaisy is a fan project, not affiliated with or endorsed by Nintendo,
 Game Freak, Creatures Inc. or The Pokemon Company. Pokemon and all related names are

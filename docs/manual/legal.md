@@ -6,6 +6,9 @@ order: 4
 keywords: [legal, copyright, dmca, takedown, notice, counter notice, infringement, trademark, nintendo, affiliated, terms, license, gpl, rights holder, report content]
 ---
 
+> [!NOTE]
+> **Modified unofficial fork:** This build is a modified, unofficial fork of PokeDaisy for Pokémon Team Rocket Edition 2026 (Spanish) v3.1, maintained at [github.com/billybobwell4305-arch/Pokedaisy](https://github.com/billybobwell4305-arch/Pokedaisy). **Based on PokeDaisy by Lidor Itzhari (https://pokedaisy.com).** It is not affiliated with or endorsed by Lidor Itzhari, pokedaisy.com, the creators of Pokémon Team Rocket Edition, Nintendo, Game Freak, Creatures Inc. or The Pokémon Company. It stays under the GNU GPL v3 with PokeDaisy's additional attribution term, and **no ROMs or patched ROMs are included or distributed**.
+
 PokeDaisy is a free, open source fan project. It isn't affiliated with or endorsed by Nintendo, Game Freak, Creatures Inc. or The Pokémon Company. Pokémon and all related names are trademarks of their owners; Game Boy, Game Boy Color, Game Boy Advance, Nintendo DS, Nintendo 3DS and Nintendo Switch are trademarks of Nintendo; PlayStation and PS Vita are trademarks of Sony Interactive Entertainment; iPhone and iPad are trademarks of Apple. ROM hacks belong to their creators.
 
 ## No games included

@@ -69,7 +69,7 @@ if [ "$n3ds" = 1 ]; then
     done
   done
 fi
-printf 'Source: https://gitlab.com/pokedaisy/pokedaisy\nVersion: %s\nCommit: %s\nBuild: windows/CMakeLists.txt at this commit (MinGW-w64)\n' \
+printf 'Modified unofficial fork source: https://github.com/billybobwell4305-arch/Pokedaisy\nUpstream PokeDaisy: https://gitlab.com/pokedaisy/pokedaisy\nBased on PokeDaisy by Lidor Itzhari - https://pokedaisy.com\nLicense: GNU GPL v3 + additional attribution term (see NOTICE)\nNo ROMs or patched ROMs are included; use your own legally obtained ROM.\nVersion: %s\nCommit: %s\nBuild: windows/CMakeLists.txt at this commit (MinGW-w64)\n' \
   "$version" "$commit" > "$dest/SOURCE.txt"
 
 # Every imported DLL is Windows' own or one of the zip's.

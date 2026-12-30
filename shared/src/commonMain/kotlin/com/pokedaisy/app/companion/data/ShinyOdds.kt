@@ -100,6 +100,9 @@ object ShinyOdds {
         "3b6c51d8fb6b513bdd01b7bda3ed8965bc985d58" to 8, // Ultra Violet v1.22
         "8bac897de515f88e6ce92d0712ce2c018a394b37" to 8, // Orange Islands
         "79ee6df0869c1773c8c6a5f764afc1f8d833d8bb" to 8, // Heart and Soul v2.0.6 (its box's shinyModifier: HNS_PARTY_MON)
+        "40780347d0b4df6bf491eaf12603e5422caee677" to 8, // Team Rocket Edition: Dragonsden Version 1.5
+        "0d8bdaeeca0856175037a75679c1a2b73ad2b68a" to 8, // Pokémon Team Rocket Edition 2026 v3.0.9 (Spanish)
+        "32d9e438ab791a0477fffe9f1cca750cab5a4a80" to 8, // Pokémon Team Rocket Edition 2026 v3.1 (Spanish)
         "033d05374ae34eb84fae62c693ca8f3da23dd1bd" to 8, // FireRed Rocket Edition
         "1ee1557db1e4c2e0e94c6306efcc40506bc40cc9" to 8, // Ash Gray v4.5.3
         "92ed82145c013069472153391c7aab1cfbf37b75" to 8, // Ash Gray Fork Bug Fix v1.0
@@ -140,7 +143,6 @@ object ShinyOdds {
         "2be7c99aa473308debe1d03ff2015bab7d9addb5" to 256, // SoulGold v1.2, third build (its own 1 in 256)
         "32988f918ca09923466ae3bc5bbfe5f2a771c728" to 256, // SoulGold v1.2.1 (its own 1 in 256)
         "dacb6e40e7f572ddefd2dfa10e99c0da6835b062" to 256, // SoulGold v1.2.1, second build (its own 1 in 256)
-        "40780347d0b4df6bf491eaf12603e5422caee677" to 8, // Team Rocket Edition: Dragonsden Version 1.5
         "2f3e17e55c6afe23da97ec0f96a067eeb142ad15" to 8, // Elite Redux 2.65.4.1b (a shiny bit of its own; its roll's odds unknown)
         "5b38a681b6924ef3e0bb9f6cfbf22426c4c4e523" to 8, // Elite Redux 2.65.3b (a shiny bit of its own; its roll's odds unknown)
         "81bd0f4bfa1c04ab2c6faab1bddd10e8a390ea77" to 8, // R.O.W.E. v2.1.9.1 Experimental (a shiny bit of its own; its roll's odds unknown)
@@ -333,6 +335,8 @@ object ShinyOdds {
         "32988f918ca09923466ae3bc5bbfe5f2a771c728", // SoulGold v1.2.1
         "dacb6e40e7f572ddefd2dfa10e99c0da6835b062", // SoulGold v1.2.1, second build
         "40780347d0b4df6bf491eaf12603e5422caee677", // Team Rocket Edition: Dragonsden Version 1.5
+        "0d8bdaeeca0856175037a75679c1a2b73ad2b68a", // Pokémon Team Rocket Edition 2026 v3.0.9 (Spanish)
+        "32d9e438ab791a0477fffe9f1cca750cab5a4a80", // Pokémon Team Rocket Edition 2026 v3.1 (Spanish)
         "2f3e17e55c6afe23da97ec0f96a067eeb142ad15", // Elite Redux 2.65.4.1b
         "5b38a681b6924ef3e0bb9f6cfbf22426c4c4e523", // Elite Redux 2.65.3b
         "81bd0f4bfa1c04ab2c6faab1bddd10e8a390ea77", // R.O.W.E. v2.1.9.1 Experimental

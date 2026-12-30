@@ -197,6 +197,21 @@ class LevelCapTest {
 
     private data class Quad<A, B, C, D>(val a: A, val b: B, val c: C, val d: D)
 
+    /** Team Rocket Edition 2026: gcc getexp checks MAX_LEVEL 150; DLC/Hoenn caps above 100 are written and allowed. */
+    @Test
+    fun treGccGetexp() {
+        val b = ByteArray(0x2000)
+        fun put(at: Int, vararg h: Int) = h.forEachIndexed { i, v -> b[at + i * 2] = v.toByte(); b[at + i * 2 + 1] = (v shr 8).toByte() }
+        put(0x400, 0x213C, 0x4440, 0xF000, 0xF800, 0x2B96, 0xD000)
+        put(0x7F8, 0x213C, 0x4440, 0xF000, 0xF800, 0x2896, 0xD100, 0xE000)
+        val f = LevelCap.find(LittleEndianBytes(b))!!
+        assertEquals(150, f.maxLevel)
+        assertEquals(listOf("08000408", "08000800"), f.sites.map { "%08X".format(it.addr) })
+        val w = LevelCap.writes(f, 101)
+        assertEquals("652B00D2", w[0].value.hex())
+        assertEquals("652800D3", w[1].value.hex())
+    }
+
     @Test
     fun nothingInAnEmptyRom() {
         assertNull(LevelCap.find(LittleEndianBytes(ByteArray(0x1000))))

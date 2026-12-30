@@ -117,6 +117,13 @@ kotlin = 'Boolean'
 type = 'bool'
 default = false
 
+# The step-counter value to write so the next step reaches the game's hatch threshold: null = 254 for retail's byte
+# or 255 for expansion's u32; 127 where the game hatches past 127 (Team Rocket Edition v3).
+[field.daycareCounterNextStep]
+kotlin = 'Int?'
+type = 'int'
+default = 'none'
+
 # The Repels' item ids (REPEL, SUPER, MAX: [REPEL_ITEMS] in every Gen 3 game; SoulGold's own 114..116).
 [field.repelItems]
 kotlin = 'Set<Int>'

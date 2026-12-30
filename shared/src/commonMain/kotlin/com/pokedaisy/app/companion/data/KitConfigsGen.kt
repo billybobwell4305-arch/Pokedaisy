@@ -339,6 +339,7 @@ internal fun kitBuildFieldItemFns(t: KitNode, base: FieldItemFns?): FieldItemFns
         pc = t.record("pc", b.pc, true, ::kitRefFieldItemFnsPc) { node, base, current -> kitBuildPcFns(node, base?.let { kitBasePcFns(it) } ?: current) },
         bagActions = t.bool("bagActions", b.bagActions, null),
         daycareCounterU32 = t.bool("daycareCounterU32", b.daycareCounterU32, null),
+        daycareCounterNextStep = t.intOrNull("daycareCounterNextStep", b.daycareCounterNextStep, null),
         repelItems = t.intSet("repelItems", b.repelItems, null),
         repelLureBit = t.int("repelLureBit", b.repelLureBit, null),
         itemFieldUseOffset = t.intOrNull("itemFieldUseOffset", b.itemFieldUseOffset, null),
@@ -372,6 +373,7 @@ internal fun kitBaseFieldItemFns(name: String): FieldItemFns = when (name) {
     "FIELD_ITEMS_PLATINUM_EMERALD" -> FIELD_ITEMS_PLATINUM_EMERALD
     "FIELD_ITEMS_PLATINUM_EMERALD_V0_54_8" -> FIELD_ITEMS_PLATINUM_EMERALD_V0_54_8
     "FIELD_ITEMS_SUPER_EMERALD" -> FIELD_ITEMS_SUPER_EMERALD
+    "FIELD_ITEMS_TEAM_ROCKET_V3_1" -> FIELD_ITEMS_TEAM_ROCKET_V3_1
     else -> kitUnknown("base", name)
 }
 
@@ -717,6 +719,7 @@ internal fun kitBuildGuideTables(t: KitNode, base: GuideTables?): GuideTables {
         probeTrainer = t.int("probeTrainer", b.probeTrainer, null),
         probeName = t.string("probeName", b.probeName, null),
         guide = t.ref("guide", b.guide, false, ::kitRefGuideTablesGuide),
+        maxLevel = t.int("maxLevel", b.maxLevel, null),
         trainerStride = t.int("trainerStride", b.trainerStride, null),
         trainerNameOff = t.int("trainerNameOff", b.trainerNameOff, null),
         trainerNameLen = t.int("trainerNameLen", b.trainerNameLen, null),
@@ -988,6 +991,7 @@ internal fun kitBuildPartyItemFns(t: KitNode, base: PartyItemFns?): PartyItemFns
         useFuncs = t.longSet("useFuncs", b.useFuncs, null),
         monFieldShift = t.int("monFieldShift", b.monFieldShift, null),
         isEggFieldOverride = t.intOrNull("isEggFieldOverride", b.isEggFieldOverride, null),
+        mailFieldOverride = t.intOrNull("mailFieldOverride", b.mailFieldOverride, null),
     )
 }
 
@@ -1800,6 +1804,7 @@ private fun kitRefNativeConfigFieldItems(name: String): FieldItemFns? = when (na
     "FIELD_ITEMS_PLATINUM_EMERALD" -> FIELD_ITEMS_PLATINUM_EMERALD
     "FIELD_ITEMS_PLATINUM_EMERALD_V0_54_8" -> FIELD_ITEMS_PLATINUM_EMERALD_V0_54_8
     "FIELD_ITEMS_SUPER_EMERALD" -> FIELD_ITEMS_SUPER_EMERALD
+    "FIELD_ITEMS_TEAM_ROCKET_V3_1" -> FIELD_ITEMS_TEAM_ROCKET_V3_1
     else -> kitUnknown("fieldItems", name)
 }
 
